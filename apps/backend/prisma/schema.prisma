@@ -1,0 +1,80 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  passwordHash String
+  role         String    @default("USER")
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  auditLogs    AuditLog[]
+}
+
+model Log {
+  id        String   @id @default(uuid())
+  sourceIp  String
+  method    String?
+  path      String?
+  payload   String?
+  headers   String?
+  signature String?
+  createdAt DateTime @default(now())
+  event     Event?
+}
+
+model Event {
+  id             String    @id @default(uuid())
+  logId          String    @unique
+  log            Log       @relation(fields: [logId], references: [id])
+  category       String
+  severity       String
+  threatScoreId  String?
+  threatScore    ThreatScore? @relation(fields: [threatScoreId], references: [id])
+  createdAt      DateTime  @default(now())
+  alert          Alert?
+}
+
+model Alert {
+  id        String   @id @default(uuid())
+  eventId   String   @unique
+  event     Event    @relation(fields: [eventId], references: [id])
+  status    String   @default("OPEN")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ThreatScore {
+  id            String   @id @default(uuid())
+  ipAddress     String   @unique
+  reputation    Float    @default(0)
+  frequency     Float    @default(0)
+  severityLevel Float    @default(0)
+  anomalyWeight Float    @default(0)
+  totalScore    Float    @default(0)
+  events        Event[]
+  updatedAt     DateTime @updatedAt
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  action    String
+  ipAddress String?
+  createdAt DateTime @default(now())
+}
+
+model ApiKey {
+  id        String   @id @default(uuid())
+  keyHash   String   @unique
+  name      String
+  createdAt DateTime @default(now())
+  lastUsed  DateTime?
+}

@@ -1,0 +1,28 @@
+{
+  "name": "sentinelx-siem",
+  "version": "1.0.0",
+  "description": "SentinelX SIEM - A lightweight SIEM-inspired defensive security dashboard",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:backend": "npm run dev -w apps/backend",
+    "dev:frontend": "npm run dev -w apps/frontend",
+    "dev": "npm run dev:backend & npm run dev:frontend",
+    "build:backend": "npm run build -w apps/backend",
+    "build:frontend": "npm run build -w apps/frontend",
+    "build": "npm run build:backend && npm run build:frontend",
+    "lint": "eslint .",
+    "test": "npm run test --workspaces"
+  },
+  "devDependencies": {
+    "eslint": "^8.57.0",
+    "prettier": "^3.2.5",
+    "husky": "^9.0.11",
+    "@commitlint/cli": "^19.2.1",
+    "@commitlint/config-conventional": "^19.1.0",
+    "typescript": "^5.4.3"
+  }
+}
